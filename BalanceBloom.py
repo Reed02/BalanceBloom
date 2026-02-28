@@ -44,10 +44,18 @@ def read_serial():
 
 threading.Thread(target=read_serial, daemon=True).start()
 
+
+
+
+
+
+
+
 root = tk.Tk()
 canvas = tk.Canvas(root, width=400, height=400, bg='black')
 canvas.pack()
 ball = canvas.create_oval(180, 180, 220, 220, fill='white')
+
 
 def game_loop():
     y = 200 - int(norm * 150)
@@ -56,6 +64,8 @@ def game_loop():
 
 game_loop()
 root.mainloop()
+
+
 
 # Create a Blank GUI screen (Gabo, Forrest, Olivia)
 
