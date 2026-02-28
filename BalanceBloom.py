@@ -12,7 +12,7 @@ import sys
 # --- CONFIGURATION ---
 SERIAL_PORT = '/dev/cu.usbmodem101'  # Change to your Arduino's port (e.g., 'COM3' on Windows)
 BAUD_RATE = 115200
-SIMULATE_DATA = True  # Set to False when connected to the Arduino
+SIMULATE_DATA = False  # Set to False when connected to the Arduino
 
 # --- GLOBAL VARIABLES ---
 current_activation = 0.0
