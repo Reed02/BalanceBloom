@@ -10,9 +10,12 @@ import random
 import sys
 
 # --- CONFIGURATION ---
-SERIAL_PORT = '/dev/cu.usbmodem101'  # Change to your Arduino's port (e.g., 'COM3' on Windows)
+SERIAL_PORT = 'COM7'
 BAUD_RATE = 115200
 SIMULATE_DATA = False  # Set to False when connected to the Arduino
+
+EMG_SCALE_FACTOR = 25
+
 
 # --- GLOBAL VARIABLES ---
 current_activation = 0.0
@@ -54,9 +57,9 @@ def reset_game():
 # --- SERIAL DATA THREAD ---
 def read_serial():
     global current_activation, running, target_center
-    
+
     if SIMULATE_DATA:
-        # Simulates a user actively trying to reach the target with some "muscle tremor"
+        # Simulates a user trying to reach the target with some "muscle tremor"
         while running:
             # Smoothly move towards the target center
             diff = target_center - current_activation
@@ -68,6 +71,8 @@ def read_serial():
             
             time.sleep(0.05)
         return
+
+###############################################################################################################################
 
     try:
         ser = serial.Serial(SERIAL_PORT, BAUD_RATE, timeout=1)
@@ -88,12 +93,21 @@ def read_serial():
 
             try:
                 data = {label: float(val) for label, val in zip(labels, parts)}
-                # Grab the normalized CI or activation value (clamped between 0 and 1)
-                current_activation = min(max(data.get('norm', 0), 0), 1)
-            except ValueError:
+                #raw value
+                raw_norm = data.get('norm', 0)
+                
+                #scale by variable
+                scaled_norm = raw_norm * EMG_SCALE_FACTOR
+                
+                #bound within bar bounds
+                current_activation = min(max(scaled_norm, 0.0), 1.0)
+            except ValueError:  
                 pass
     except (OSError, serial.SerialException) as e:
         print(f"[Serial Error] {e}. \nTip: Set SIMULATE_DATA = True to test the GUI without hardware.")
+
+###############################################################################################################################
+
 
 # Start the serial reading thread
 data_thread = threading.Thread(target=read_serial, daemon=True)
